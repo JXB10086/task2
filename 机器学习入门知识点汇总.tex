@@ -1,0 +1,786 @@
+% !TEX program = xelatex
+\documentclass[12pt,a4paper]{ctexart}
+
+% ========== 页面与字体 ==========
+\usepackage[margin=2.5cm,headheight=14pt]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+% ========== 数学 ==========
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{bm}
+
+% ========== 图表 ==========
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,labelsep=quad}
+
+% ========== 颜色与样式 ==========
+\usepackage[dvipsnames,svgnames]{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+
+% ========== 超链接 ==========
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=NavyBlue,
+  citecolor=OliveGreen,
+  urlcolor=Maroon,
+  bookmarksnumbered=true,
+  pdfstartview=FitH
+}
+
+% ========== 代码 ==========
+\usepackage{listings}
+\lstset{
+  basicstyle=\small\ttfamily,
+  keywordstyle=\color{NavyBlue}\bfseries,
+  stringstyle=\color{OliveGreen},
+  commentstyle=\color{Gray}\itshape,
+  numbers=left,numberstyle=\tiny\color{Gray},
+  frame=single,rulecolor=\color{Gray!30},
+  breaklines=true,
+  tabsize=4,
+  language=Python
+}
+
+% ========== TikZ ==========
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds}
+
+% ========== 定理环境 ==========
+\theoremstyle{definition}
+\newtheorem{definition}{定义}[section]
+\newtheorem{theorem}{定理}[section]
+\newtheorem{proposition}{命题}[section]
+
+\theoremstyle{remark}
+\newtheorem*{remark}{注记}
+
+% ========== 章节标题样式 ==========
+\titleformat{\section}
+  {\Large\bfseries\color{NavyBlue}}{\thesection}{1em}{}
+  [\titlerule]
+\titleformat{\subsection}
+  {\large\bfseries\color{DarkSlateGray}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{DarkSlateGray}}{\thesubsubsection}{1em}{}
+
+% ========== 页眉页脚 ==========
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{Gray} 机器学习入门知识点汇总}
+\fancyhead[R]{\small\color{Gray} 从理论与数学层面}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ========== 自定义命令 ==========
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\vect}[1]{\boldsymbol{#1}}
+\newcommand{\matr}[1]{\mathbf{#1}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\sigmoid}{\sigma}
+\newcommand{\softmax}{\mathrm{softmax}}
+\newcommand{\argmin}{\mathop{\arg\min}}
+\newcommand{\argmax}{\mathop{\arg\max}}
+
+% ========== 文档信息 ==========
+\title{%
+  \vspace{-1cm}
+  {\color{NavyBlue}\rule{\textwidth}{1.5pt}}\\[0.6cm]
+  {\Huge\bfseries 机器学习入门知识点汇总}\\[0.4cm]
+  {\Large 从理论与数学层面}\\[0.3cm]
+  {\color{NavyBlue}\rule{\textwidth}{1.5pt}}\\[0.8cm]
+  {\large\color{DarkSlateGray} 基于 AI-Knowledge-Base 知识库整理}
+}
+\author{简相彪 }
+\date{2026 年 7 月}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\newpage
+
+% ========== 目录 ==========
+\tableofcontents
+\newpage
+\setcounter{page}{1}
+
+% ========== 简介 ==========
+本文从理论和数学层面系统梳理了机器学习领域的入门知识点。全文分为两大部分：\textbf{第一部分}从统计学与线性代数的数学基础出发，介绍机器学习、深度学习与强化学习的基本原理，涵盖训练过程、前向传播、反向传播、收敛性分析及基本衡量指标等核心概念；\textbf{第二部分}从线性回归出发，逐个解析监督学习、无监督学习与深度学习中的基本模型，包括模型的数学推导、损失函数设计与优化策略。本文内容基于课题组 AI-Knowledge-Base 知识库整理，力求在数学严谨性与可读性之间取得平衡。
+
+
+
+% ╔═══════════════════════════════════════════════════════════════════════╗
+% ║                        第一部分：基本原理                              ║
+% ╚═══════════════════════════════════════════════════════════════════════╝
+\part{基本原理}
+
+\section{数学基础}
+
+机器学习的理论大厦建立在统计学与线性代数两大基石之上。本节在进入模型之前，先梳理必备的数学预备知识。
+
+\subsection{统计学基础}
+
+\subsubsection{假设检验}
+
+假设检验是统计推断的核心方法，其逻辑是：先提出假设，再用数据证据判断假设是否成立。
+
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{原假设} $H_0$：默认成立的假设，即想要推翻的结论。
+  \item \textbf{备择假设} $H_1$：想要证明成立的假设。
+  \item \textbf{显著性水平} $\alpha$：错误推翻原假设的最大容忍概率（通常取 $0.05$）。
+  \item \textbf{$p$ 值}：在原假设成立的条件下，出现当前或更极端数据的概率。
+\end{itemize}
+
+\textbf{判断规则}：若 $p \leq \alpha$，则拒绝 $H_0$；若 $p > \alpha$，则不足以拒绝 $H_0$。
+
+常见检验方法包括：$t$ 检验（比较均值）、$z$ 检验（比较比例）、$u$ 检验（非参数检验，适用于非正态数据）。两类错误：第一类错误（$\alpha$ 错误）为原假设成立却被拒绝，第二类错误（$\beta$ 错误）为原假设不成立却未被发现。
+
+\subsubsection{概率分布}
+
+概率分布描述随机变量取值及其概率的数学规则，分为离散分布与连续分布两类：
+
+\begin{table}[H]
+\centering
+\caption{常见概率分布}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{类型} & \textbf{分布} & \textbf{记号} & \textbf{典型应用} \\
+\midrule
+\multirow{3}{*}{离散} & 伯努利分布 & $X \sim \mathrm{Bern}(p)$ & 二值事件 \\
+ & 二项分布 & $X \sim B(n,p)$ & $n$ 次独立伯努利成功次数 \\
+ & 泊松分布 & $X \sim \mathrm{Poi}(\lambda)$ & 稀有事件计数 \\
+\midrule
+\multirow{3}{*}{连续} & 正态分布 & $X \sim \mathcal{N}(\mu, \sigma^2)$ & 自然现象建模 \\
+ & 均匀分布 & $X \sim U(a,b)$ & 等概率场景 \\
+ & 指数分布 & $X \sim \mathrm{Exp}(\lambda)$ & 时间间隔 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+正态分布在机器学习中尤为重要，其概率密度函数为：
+\begin{equation}
+  f(x) = \frac{1}{\sqrt{2\pi}\sigma}\exp\!\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)
+\end{equation}
+
+\subsubsection{贝叶斯思维}
+
+贝叶斯思维将动态更新的认知过程量化为数学公式。其核心框架为：
+\begin{equation}
+  \underbrace{P(H|D)}_{\text{后验概率}} = \frac{\overbrace{P(D|H)}^{\text{似然}} \cdot \overbrace{P(H)}^{\text{先验概率}}}{\underbrace{P(D)}_{\text{证据}}}
+\end{equation}
+
+贝叶斯思维的\textbf{动态更新}机制——以先验为起点，以新证据为驱动，不断更新后验——使统计推断从静态描述走向智能决策，是从经典统计学到机器学习的关键桥梁。
+
+\subsection{线性代数基础}
+
+线性代数是机器学习运算的底层语言。所有的数据表示、模型计算和优化求解，本质上都是矩阵与向量的运算。
+
+\subsubsection{矩阵运算在 AI 中的意义}
+
+在机器学习和深度学习中，模型的本质运算都是矩阵运算，包括线性方程组求解、矩阵求逆、近似分解和向量化计算。矩阵运算天然支持并行，适合 GPU 加速，这是深度学习能够大规模训练的计算基础。
+
+基本的矩阵运算包括：加法 $\matr{C} = \matr{A} + \matr{B}$，乘法 $\matr{C} = \matr{A}\matr{B}$（其中 $C_{ij} = \sum_k A_{ik}B_{kj}$），转置 $(\matr{A}^\top)_{ij} = A_{ji}$，以及逆矩阵 $\matr{A}^{-1}\matr{A} = \matr{I}$。
+
+\subsubsection{特征值与特征向量}
+
+对于方阵 $\matr{A}$，若存在非零向量 $\vect{v}$ 和标量 $\lambda$ 使得：
+\begin{equation}
+  \matr{A}\vect{v} = \lambda\vect{v}
+\end{equation}
+则称 $\lambda$ 为特征值，$\vect{v}$ 为对应的特征向量。特征值与特征向量刻画了矩阵变换的方向和强度——在 PCA 降维中，协方差矩阵的特征向量即为数据方差最大的投影方向，特征值即为该方向上的方差大小。
+
+特征分解将方阵表示为 $\matr{A} = \matr{Q}\bm{\Lambda}\matr{Q}^{-1}$，其中 $\matr{Q}$ 的列为特征向量，$\bm{\Lambda} = \mathrm{diag}(\lambda_1, \ldots, \lambda_n)$。
+
+\section{机器学习、深度学习与强化学习}
+
+\subsection{机器学习}
+
+\begin{definition}[机器学习]
+机器学习（Machine Learning）是指计算机通过经验 $E$ 在任务 $T$ 上的性能度量 $P$ 随经验自动改善的过程。形式化地：
+
+\begin{quote}
+一个计算机程序被认为从经验 $E$ 中学习任务 $T$，若其在 $T$ 上的性能 $P$ 随经验 $E$ 而改善。
+\end{quote}
+\end{definition}
+
+机器学习按照学习方式可分为三大范式：
+
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{监督学习（Supervised Learning）}：从标注数据 $\{(\vect{x}_i, y_i)\}_{i=1}^{n}$ 中学习输入到输出的映射函数 $f: \R^d \to \mathcal{Y}$。典型任务包括分类与回归。
+  \item \textbf{无监督学习（Unsupervised Learning）}：从无标注数据 $\{\vect{x}_i\}_{i=1}^{n}$ 中发现数据的内在结构，如聚类、降维和密度估计。
+  \item \textbf{强化学习（Reinforcement Learning）}：智能体通过与环境交互，学习使累积奖励最大化的策略 $\pi(a|s)$。
+\end{itemize}
+
+\subsection{深度学习}
+
+深度学习（Deep Learning）是机器学习的子领域，通过多层非线性变换自动学习数据的层次化特征表示。与传统的浅层模型（如线性回归、决策树）不同，深度学习模型由多个处理层（Layer）堆叠而成，每一层将上一层的输出作为输入进行非线性变换：
+\begin{equation}
+  \vect{h}^{(l)} = f^{(l)}\!\left(\matr{W}^{(l)} \vect{h}^{(l-1)} + \vect{b}^{(l)}\right), \quad l = 1, 2, \ldots, L
+\end{equation}
+其中 $\matr{W}^{(l)}$ 和 $\vect{b}^{(l)}$ 分别是第 $l$ 层的权重矩阵和偏置向量，$f^{(l)}$ 为激活函数。深度学习在图像识别、自然语言处理、语音识别等领域取得了突破性进展。
+
+\subsection{强化学习}
+
+强化学习的核心框架由马尔可夫决策过程（MDP）描述，定义为五元组 $(S, A, P, R, \gamma)$：
+\begin{itemize}[leftmargin=2em]
+  \item $S$：状态空间
+  \item $A$：动作空间
+  \item $P(s'|s,a)$：状态转移概率
+  \item $R(s,a)$：奖励函数
+  \item $\gamma \in [0,1)$：折扣因子
+\end{itemize}
+
+智能体的目标是学习一个策略 $\pi: S \to A$，使得期望累积折扣奖励最大化：
+\begin{equation}
+  \pi^* = \argmax_{\pi} \; \E_{\pi}\!\left[\sum_{t=0}^{\infty} \gamma^t R(s_t, a_t)\right]
+\end{equation}
+
+贝尔曼最优方程给出了最优状态价值函数的递归关系：
+\begin{equation}
+  V^*(s) = \max_{a \in A} \left\{ R(s,a) + \gamma \sum_{s'} P(s'|s,a) \, V^*(s') \right\}
+\end{equation}
+
+\section{训练过程}
+
+\subsection{前向传播}
+
+前向传播（Forward Propagation）是指输入数据从输入层逐层经过网络的各层，最终产生输出的计算过程。对于一个 $L$ 层的神经网络：
+\begin{align}
+  \vect{z}^{(l)} &= \matr{W}^{(l)} \vect{h}^{(l-1)} + \vect{b}^{(l)} \\
+  \vect{h}^{(l)} &= f^{(l)}(\vect{z}^{(l)})
+\end{align}
+其中 $\vect{h}^{(0)} = \vect{x}$ 为输入，$\vect{h}^{(L)} = \hat{\vect{y}}$ 为网络输出。前向传播的目的是根据当前参数计算预测值，进而计算损失函数。
+
+\subsection{损失函数}
+
+损失函数 $\mathcal{L}$ 度量模型预测值与真实值之间的差异。常见的损失函数包括：
+
+\begin{table}[H]
+\centering
+\caption{常见损失函数}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{任务类型} & \textbf{损失函数} & \textbf{公式} \\
+\midrule
+回归 & 均方误差 (MSE) & $\mathcal{L} = \frac{1}{n}\sum_{i=1}^{n}(y_i - \hat{y}_i)^2$ \\
+回归 & 平均绝对误差 (MAE) & $\mathcal{L} = \frac{1}{n}\sum_{i=1}^{n}|y_i - \hat{y}_i|$ \\
+二分类 & 二元交叉熵 (BCE) & $\mathcal{L} = -\frac{1}{n}\sum_{i=1}^{n}[y_i \ln \hat{y}_i + (1-y_i)\ln(1-\hat{y}_i)]$ \\
+多分类 & 分类交叉熵 (CE) & $\mathcal{L} = -\frac{1}{n}\sum_{i=1}^{n}\sum_{c=1}^{C} y_{ic} \ln \hat{y}_{ic}$ \\
+分类 & Hinge Loss & $\mathcal{L} = \frac{1}{n}\sum_{i=1}^{n}\max(0, 1 - y_i f(\vect{x}_i))$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{反向传播}
+
+反向传播（Backpropagation）是利用链式法则高效计算损失函数对网络各层参数梯度的算法。其核心思想是从输出层向输入层逐层传递误差梯度：
+\begin{equation}
+  \frac{\partial \mathcal{L}}{\partial \matr{W}^{(l)}} = \frac{\partial \mathcal{L}}{\partial \vect{z}^{(l)}} \cdot \frac{\partial \vect{z}^{(l)}}{\partial \matr{W}^{(l)}} = \bm{\delta}^{(l)} (\vect{h}^{(l-1)})^\top
+\end{equation}
+其中误差信号 $\bm{\delta}^{(l)}$ 的递推公式为：
+\begin{equation}
+  \bm{\delta}^{(l)} = \left((\matr{W}^{(l+1)})^\top \bm{\delta}^{(l+1)}\right) \odot f'^{(l)}(\vect{z}^{(l)})
+\end{equation}
+这里 $\odot$ 表示逐元素乘法（Hadamard 积），$f'^{(l)}$ 为激活函数的导数。
+
+\subsection{梯度下降与参数更新}
+
+获得梯度后，通过梯度下降法更新参数：
+\begin{equation}
+  \bm{\theta} \leftarrow \bm{\theta} - \eta \, \nabla_{\bm{\theta}} \mathcal{L}
+\end{equation}
+其中 $\eta > 0$ 为学习率（Learning Rate），控制每次更新的步长。
+
+梯度下降有三种常见变体：
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{批量梯度下降（BGD）}：使用全部训练数据计算梯度，$\nabla \mathcal{L} = \frac{1}{n}\sum_{i=1}^{n}\nabla \mathcal{L}_i$
+  \item \textbf{随机梯度下降（SGD）}：每次使用一个样本，$\nabla \mathcal{L} \approx \nabla \mathcal{L}_i$
+  \item \textbf{小批量梯度下降（Mini-batch SGD）}：每次使用 $b$ 个样本，$\nabla \mathcal{L} \approx \frac{1}{b}\sum_{i \in B}\nabla \mathcal{L}_i$
+\end{itemize}
+
+Adam 优化器结合了动量和自适应学习率的优点：
+\begin{align}
+  \vect{m}_t &= \beta_1 \vect{m}_{t-1} + (1-\beta_1)\vect{g}_t \\
+  \vect{v}_t &= \beta_2 \vect{v}_{t-1} + (1-\beta_2)\vect{g}_t^2 \\
+  \hat{\vect{m}}_t &= \frac{\vect{m}_t}{1-\beta_1^t}, \quad \hat{\vect{v}}_t = \frac{\vect{v}_t}{1-\beta_2^t} \\
+  \bm{\theta}_{t+1} &= \bm{\theta}_t - \frac{\eta}{\sqrt{\hat{\vect{v}}_t} + \epsilon} \hat{\vect{m}}_t
+\end{align}
+其中默认超参数 $\beta_1 = 0.9$，$\beta_2 = 0.999$，$\epsilon = 10^{-8}$。
+
+\section{收敛性分析}
+
+\subsection{收敛的定义}
+
+\begin{definition}[收敛]
+设参数序列 $\{\bm{\theta}_t\}_{t=1}^{\infty}$ 由优化算法生成，若存在 $\bm{\theta}^*$ 使得：
+\begin{equation}
+  \lim_{t \to \infty} \norm{\bm{\theta}_t - \bm{\theta}^*} = 0
+\end{equation}
+则称该算法收敛到 $\bm{\theta}^*$。在实际训练中，通常通过以下条件判断收敛：
+\begin{itemize}[leftmargin=2em]
+  \item 损失函数变化量低于阈值：$|\mathcal{L}_t - \mathcal{L}_{t-1}| < \epsilon$
+  \item 梯度范数低于阈值：$\norm{\nabla_{\bm{\theta}} \mathcal{L}} < \epsilon$
+  \item 验证集性能不再提升（Early Stopping）
+\end{itemize}
+\end{definition}
+
+\subsection{凸优化与非凸优化}
+
+对于凸损失函数（如线性回归的 MSE、逻辑回归的交叉熵），梯度下降可以收敛到全局最优解。而对于非凸损失函数（如深度神经网络），优化过程可能陷入局部最优或鞍点。
+
+\begin{theorem}[凸函数一阶条件]
+若 $f: \R^n \to \R$ 为可微凸函数，则对任意 $\vect{x}, \vect{y} \in \R^n$：
+\begin{equation}
+  f(\vect{y}) \geq f(\vect{x}) + \nabla f(\vect{x})^\top (\vect{y} - \vect{x})
+\end{equation}
+此时，$\nabla f(\vect{x}^*) = \vect{0}$ 是 $\vect{x}^*$ 为全局最小值的充要条件。
+\end{theorem}
+
+\subsection{过拟合与正则化}
+
+过拟合是指模型在训练集上表现优异但在测试集上泛化能力差的现象。常用的正则化方法包括：
+
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{$L_1$ 正则化}（Lasso）：$\mathcal{L}_{\text{reg}} = \mathcal{L} + \lambda \norm{\bm{\theta}}_1$，产生稀疏解
+  \item \textbf{$L_2$ 正则化}（Ridge）：$\mathcal{L}_{\text{reg}} = \mathcal{L} + \lambda \norm{\bm{\theta}}_2^2$，抑制大参数
+  \item \textbf{Dropout}：训练时以概率 $p$ 随机将神经元输出置零
+  \item \textbf{Early Stopping}：当验证集损失连续若干轮不再下降时停止训练
+\end{itemize}
+
+\section{基本衡量指标}
+
+\subsection{分类指标}
+
+对于二分类问题，基于混淆矩阵定义基本指标：
+
+\begin{table}[H]
+\centering
+\caption{混淆矩阵}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}cc|cc@{}}
+\toprule
+ &  & \multicolumn{2}{c}{\textbf{预测值}} \\
+ \cmidrule(lr){3-4}
+ &  & Positive & Negative \\
+\midrule
+\multirow{2}{*}{\textbf{真实值}}
+ & Positive & TP (真正例) & FN (假反例) \\
+ & Negative & FP (假正例) & TN (真反例) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{align}
+  \text{精确率 (Precision)} &= \frac{TP}{TP + FP} \\[4pt]
+  \text{召回率 (Recall)} &= \frac{TP}{TP + FN} \\[4pt]
+  F_1 \text{ 分数} &= \frac{2 \cdot \text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}} \\[4pt]
+  \text{准确率 (Accuracy)} &= \frac{TP + TN}{TP + TN + FP + FN}
+\end{align}
+
+对于多分类问题，常用宏平均（Macro-average）和微平均（Micro-average）：
+\begin{equation}
+  F_1^{\text{macro}} = \frac{1}{C}\sum_{c=1}^{C} F_1^{(c)}, \qquad
+  F_1^{\text{micro}} = \frac{2\sum_{c} TP_c}{2\sum_{c} TP_c + \sum_{c} FP_c + \sum_{c} FN_c}
+\end{equation}
+
+\subsection{回归指标}
+
+\begin{align}
+  \text{MSE} &= \frac{1}{n}\sum_{i=1}^{n}(y_i - \hat{y}_i)^2 \\[4pt]
+  \text{MAE} &= \frac{1}{n}\sum_{i=1}^{n}|y_i - \hat{y}_i| \\[4pt]
+  R^2 &= 1 - \frac{\sum_{i}(y_i - \hat{y}_i)^2}{\sum_{i}(y_i - \bar{y})^2}
+\end{align}
+其中 $R^2 \in (-\infty, 1]$，$R^2 = 1$ 表示完美拟合，$R^2 = 0$ 表示模型不优于取均值。
+
+\subsection{聚类指标}
+
+\begin{equation}
+  \text{轮廓系数} = \frac{b(i) - a(i)}{\max\{a(i), b(i)\}}
+\end{equation}
+其中 $a(i)$ 为样本 $i$ 与同簇其他样本的平均距离，$b(i)$ 为样本 $i$ 与最近邻簇样本的平均距离。轮廓系数取值 $[-1, 1]$，越接近 1 表示聚类效果越好。
+
+% ╔═══════════════════════════════════════════════════════════════════════╗
+% ║                     第二部分：基本模型解析                              ║
+% ╚═══════════════════════════════════════════════════════════════════════╝
+\part{基本模型解析}
+
+\section{线性回归}
+
+\subsection{模型定义}
+
+线性回归假设目标变量 $y$ 与特征向量 $\vect{x}$ 之间存在线性关系：
+\begin{equation}
+  y = \vect{w}^\top \vect{x} + b = \sum_{j=1}^{d} w_j x_j + b
+\end{equation}
+写成向量形式，对于 $n$ 个样本：
+\begin{equation}
+  \vect{y} = \matr{X}\bm{\beta} + \bm{\varepsilon}
+\end{equation}
+其中 $\matr{X} \in \R^{n \times (d+1)}$ 为增广设计矩阵，$\bm{\beta} = (b, w_1, \ldots, w_d)^\top$。
+
+\subsection{最小二乘估计}
+
+采用均方误差作为损失函数，普通最小二乘法（OLS）的优化目标为：
+\begin{equation}
+  \hat{\bm{\beta}} = \argmin_{\bm{\beta}} \; \norm{\vect{y} - \matr{X}\bm{\beta}}_2^2
+\end{equation}
+
+对目标函数求导并令其为零，得到正规方程（Normal Equation）：
+\begin{equation}
+  \matr{X}^\top \matr{X} \hat{\bm{\beta}} = \matr{X}^\top \vect{y}
+\end{equation}
+
+当 $\matr{X}^\top \matr{X}$ 可逆时，得到闭式解：
+\begin{equation}
+  \boxed{\hat{\bm{\beta}} = (\matr{X}^\top \matr{X})^{-1} \matr{X}^\top \vect{y}}
+\end{equation}
+
+\begin{remark}
+OLS 的几何解释：$\hat{\vect{y}} = \matr{X}\hat{\bm{\beta}}$ 是 $\vect{y}$ 在 $\matr{X}$ 列空间上的正交投影，残差 $\vect{e} = \vect{y} - \hat{\vect{y}}$ 与 $\matr{X}$ 的列正交。
+\end{remark}
+
+\subsection{模型假设}
+
+线性回归的经典假设包括：线性关系、无多重共线性、同方差性、残差独立性以及残差正态性。违反这些假设时，需考虑岭回归（$L_2$ 正则化）、Lasso（$L_1$ 正则化）或弹性网络等替代方法。
+
+\section{逻辑回归}
+
+\subsection{从回归到分类}
+
+逻辑回归通过 Sigmoid 函数将线性回归的输出映射到 $(0,1)$ 区间，使其可用于二分类：
+\begin{equation}
+  P(y=1|\vect{x}) = \sigmoid(\vect{w}^\top \vect{x} + b) = \frac{1}{1 + e^{-(\vect{w}^\top \vect{x} + b)}}
+\end{equation}
+
+Sigmoid 函数的关键性质：$\sigmoid'(z) = \sigmoid(z)(1 - \sigmoid(z))$，这使梯度计算非常简洁。
+
+\subsection{极大似然估计}
+
+给定训练数据，对数似然函数为：
+\begin{equation}
+  \ell(\bm{\theta}) = \sum_{i=1}^{n}\left[y_i \ln \hat{y}_i + (1 - y_i)\ln(1 - \hat{y}_i)\right]
+\end{equation}
+最大化对数似然等价于最小化交叉熵损失 $\mathcal{L} = -\ell(\bm{\theta})$。
+
+\subsection{梯度下降求解}
+
+交叉熵损失关于参数的梯度具有简洁形式：
+\begin{equation}
+  \frac{\partial \mathcal{L}}{\partial \vect{w}} = \frac{1}{n}\sum_{i=1}^{n}(\hat{y}_i - y_i)\vect{x}_i = \frac{1}{n}\matr{X}^\top(\hat{\vect{y}} - \vect{y})
+\end{equation}
+由于交叉熵损失是凸函数，梯度下降可以保证收敛到全局最优。
+
+\section{决策树}
+
+\subsection{树结构}
+
+决策树由根节点、内部节点、叶节点和分支构成。每个内部节点对应一个特征的判断条件，每个叶节点对应一个预测值。
+
+\subsection{划分准则}
+
+\textbf{信息增益（ID3）}：基于信息熵 $H(D) = -\sum_{k=1}^{K}p_k \log_2 p_k$，选择使信息增益最大的特征：
+\begin{equation}
+  \text{Gain}(D, a) = H(D) - \sum_{v=1}^{V}\frac{|D^v|}{|D|}H(D^v)
+\end{equation}
+
+\textbf{增益率（C4.5）}：修正信息增益对多值属性的偏好：
+\begin{equation}
+  \text{Gain\_ratio}(D, a) = \frac{\text{Gain}(D, a)}{IV(a)}, \quad IV(a) = -\sum_{v=1}^{V}\frac{|D^v|}{|D|}\log_2\frac{|D^v|}{|D|}
+\end{equation}
+
+\textbf{基尼指数（CART）}：衡量数据集的不纯度：
+\begin{equation}
+  \text{Gini}(D) = 1 - \sum_{k=1}^{K}p_k^2
+\end{equation}
+
+\subsection{剪枝策略}
+
+预剪枝在建树过程中提前终止分裂（如限制深度、最小样本数）；后剪枝先完整建树，再自底向上剪去对泛化性能贡献不大的子树。
+
+\section{朴素贝叶斯}
+
+\subsection{贝叶斯定理}
+
+朴素贝叶斯分类器基于贝叶斯定理：
+\begin{equation}
+  P(y=c_k|\vect{x}) = \frac{P(\vect{x}|y=c_k)P(y=c_k)}{P(\vect{x})}
+\end{equation}
+
+\textbf{核心假设}：给定类别，各特征条件独立，即
+\begin{equation}
+  P(\vect{x}|y=c_k) = \prod_{j=1}^{d}P(x_j|y=c_k)
+\end{equation}
+
+\subsection{分类决策}
+
+分类规则为选择后验概率最大的类别：
+\begin{equation}
+  \hat{y} = \argmax_{c_k} \; P(y=c_k)\prod_{j=1}^{d}P(x_j|y=c_k)
+\end{equation}
+为避免下溢，实际计算中取对数：$\hat{y} = \argmax_{c_k}\left[\ln P(y=c_k) + \sum_{j=1}^{d}\ln P(x_j|y=c_k)\right]$。
+
+\subsection{三类常见分类器}
+
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{高斯朴素贝叶斯}：连续特征，$P(x_j|y=c_k) = \frac{1}{\sqrt{2\pi}\sigma_{jk}}\exp\!\left(-\frac{(x_j-\mu_{jk})^2}{2\sigma_{jk}^2}\right)$
+  \item \textbf{多项式朴素贝叶斯}：离散计数特征，适用于文本分类
+  \item \textbf{伯努利朴素贝叶斯}：二值特征
+\end{itemize}
+
+为防止零概率问题，使用拉普拉斯平滑：$P(x_j|y=c_k) = \frac{N_{jk} + 1}{N_k + K_j}$。
+
+\section{支持向量机}
+
+\subsection{最大间隔分类器}
+
+SVM 的核心思想是寻找最大化分类间隔的超平面 $\vect{w}^\top\vect{x} + b = 0$。几何间隔为 $\gamma = \frac{1}{\norm{\vect{w}}}$，优化问题为：
+\begin{equation}
+  \min_{\vect{w},b} \; \frac{1}{2}\norm{\vect{w}}^2 \quad \text{s.t.} \quad y_i(\vect{w}^\top\vect{x}_i + b) \geq 1, \; \forall i
+\end{equation}
+
+\subsection{软间隔与 Hinge Loss}
+
+引入松弛变量 $\xi_i \geq 0$ 处理不可分数据：
+\begin{equation}
+  \min_{\vect{w},b,\bm{\xi}} \; \frac{1}{2}\norm{\vect{w}}^2 + C\sum_{i=1}^{n}\xi_i \quad \text{s.t.} \quad y_i(\vect{w}^\top\vect{x}_i + b) \geq 1 - \xi_i
+\end{equation}
+等价于最小化 Hinge Loss：$\mathcal{L} = \sum_{i=1}^{n}\max(0, 1 - y_i f(\vect{x}_i)) + \lambda\norm{\vect{w}}^2$。其中 $C$ 为正则化参数，$C$ 越大对误分类的惩罚越重。
+
+\subsection{核方法}
+
+通过核技巧（Kernel Trick），将数据隐式映射到高维特征空间：
+\begin{equation}
+  K(\vect{x}_i, \vect{x}_j) = \bm{\phi}(\vect{x}_i)^\top \bm{\phi}(\vect{x}_j)
+\end{equation}
+
+常用核函数：
+\begin{table}[H]
+\centering
+\caption{常用核函数}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{核函数} & \textbf{表达式} \\
+\midrule
+线性核 & $K(\vect{x}_i, \vect{x}_j) = \vect{x}_i^\top \vect{x}_j$ \\
+多项式核 & $K(\vect{x}_i, \vect{x}_j) = (\gamma \vect{x}_i^\top \vect{x}_j + r)^d$ \\
+高斯 RBF 核 & $K(\vect{x}_i, \vect{x}_j) = \exp(-\gamma\norm{\vect{x}_i - \vect{x}_j}^2)$ \\
+Sigmoid 核 & $K(\vect{x}_i, \vect{x}_j) = \tanh(\gamma \vect{x}_i^\top \vect{x}_j + r)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{随机森林}
+
+\subsection{集成学习基础}
+
+集成学习通过组合多个基学习器获得优于单个学习器的性能。主要范式包括：
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{Bagging}：并行训练，各学习器独立，通过投票/平均聚合
+  \item \textbf{Boosting}：串行训练，后续学习器关注前序学习器的错误
+  \item \textbf{Stacking}：用元学习器组合基学习器的输出
+\end{itemize}
+
+\subsection{随机森林算法}
+
+随机森林 = Bagging + 决策树 + 双重随机性：
+\begin{enumerate}[leftmargin=2em]
+  \item 对每棵树使用 Bootstrap 有放回抽样
+  \item 每个节点分裂时随机选取 $m \leq d$ 个候选特征（通常 $m = \sqrt{d}$）
+\end{enumerate}
+
+预测阶段：分类采用多数投票 $\hat{y} = \text{mode}\{h_1(\vect{x}), \ldots, h_T(\vect{x})\}$，回归采用平均 $\hat{y} = \frac{1}{T}\sum_{t=1}^{T}h_t(\vect{x})$。随机森林的优势在于高准确率、强泛化能力、可评估特征重要性以及支持并行计算。
+
+\section{梯度提升}
+
+\subsection{核心思想}
+
+梯度提升的核心是残差学习加梯度下降优化。每一轮新的学习器拟合前一轮模型的伪残差（负梯度方向）：
+\begin{equation}
+  r_{im} = -\left[\frac{\partial L(y_i, F(\vect{x}_i))}{\partial F(\vect{x}_i)}\right]_{F=F_{m-1}}
+\end{equation}
+
+\subsection{算法框架}
+
+\begin{enumerate}[leftmargin=2em]
+  \item 初始化 $F_0(\vect{x}) = \argmin_{\gamma}\sum_{i=1}^{n}L(y_i, \gamma)$
+  \item 对 $m = 1, 2, \ldots, M$：
+  \begin{enumerate}[label=(\alph*),leftmargin=1.5em]
+    \item 计算伪残差 $r_{im}$
+    \item 拟合回归树 $h_m(\vect{x})$ 到 $\{(\vect{x}_i, r_{im})\}$
+    \item 计算最优步长 $\gamma_m = \argmin_{\gamma}\sum_{i=1}^{n}L(y_i, F_{m-1}(\vect{x}_i) + \gamma h_m(\vect{x}_i))$
+    \item 更新模型 $F_m(\vect{x}) = F_{m-1}(\vect{x}) + \eta \cdot \gamma_m h_m(\vect{x})$
+  \end{enumerate}
+\end{enumerate}
+其中 $\eta \in (0,1]$ 为学习率（收缩系数），起到正则化作用。
+
+\section{K-Means 聚类}
+
+\subsection{算法流程}
+
+K-Means 的优化目标是最小化簇内平方和（WCSS）：
+\begin{equation}
+  \min_{\{\mu_k\}_{k=1}^{K}} \sum_{k=1}^{K}\sum_{\vect{x}_i \in C_k} \norm{\vect{x}_i - \bm{\mu}_k}_2^2
+\end{equation}
+
+算法迭代执行两步：
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{分配步}：$C_k = \{\vect{x}_i : k = \argmin_j \norm{\vect{x}_i - \bm{\mu}_j}^2\}$
+  \item \textbf{更新步}：$\bm{\mu}_k = \frac{1}{|C_k|}\sum_{\vect{x}_i \in C_k}\vect{x}_i$
+\end{enumerate}
+
+\subsection{K 值选择}
+
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{肘部法则（Elbow Method）}：绘制 SSE（簇内平方和）随 $K$ 变化的曲线，选取拐点
+  \item \textbf{轮廓分析（Silhouette Analysis）}：选取使平均轮廓系数最大的 $K$
+\end{itemize}
+
+\textbf{K-Means++} 初始化策略：选择彼此远离的初始质心，以距离现有质心的概率 $P(\vect{x}_i) = \frac{D(\vect{x}_i)^2}{\sum_j D(\vect{x}_j)^2}$ 选取下一个质心，有效缓解随机初始化的不稳定性。
+
+\section{层次聚类}
+
+\subsection{凝聚式算法}
+
+自底向上的凝聚式层次聚类每一步合并距离最近的两个簇。簇间距离的度量（链接准则）包括：
+
+\begin{table}[H]
+\centering
+\caption{层次聚类链接准则}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{链接方法} & \textbf{簇间距离定义} & \textbf{特点} \\
+\midrule
+Single Linkage & $\min_{\vect{x}\in A,\vect{y}\in B}\norm{\vect{x}-\vect{y}}$ & 链状效应，易产生长条簇 \\
+Complete Linkage & $\max_{\vect{x}\in A,\vect{y}\in B}\norm{\vect{x}-\vect{y}}$ & 倾向产生紧凑等大小簇 \\
+Average Linkage & $\frac{1}{|A||B|}\sum_{\vect{x}\in A}\sum_{\vect{y}\in B}\norm{\vect{x}-\vect{y}}$ & 平衡，较常用 \\
+Ward's Method & $\Delta(A,B) = \frac{|A||B|}{|A|+|B|}\norm{\bm{\mu}_A - \bm{\mu}_B}^2$ & 最小化方差增加 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+距离更新使用 Lance-Williams 递推公式，使算法无需重新计算所有距离矩阵。
+
+\section{主成分分析（PCA）}
+
+\subsection{数学推导}
+
+PCA 的目标是找到方差最大的投影方向。设数据中心化后的协方差矩阵为 $\matr{S} = \frac{1}{n}\matr{X}^\top\matr{X}$，第一主成分方向 $\vect{w}_1$ 为：
+\begin{equation}
+  \vect{w}_1 = \argmax_{\norm{\vect{w}}=1} \vect{w}^\top \matr{S} \vect{w}
+\end{equation}
+
+利用拉格朗日乘数法，该问题等价于求解特征值方程：
+\begin{equation}
+  \matr{S}\vect{w} = \lambda\vect{w}
+\end{equation}
+
+各主成分方向为协方差矩阵的特征向量，对应的特征值 $\lambda_k$ 即为该方向上的方差。投影后的方差贡献率为 $\frac{\lambda_k}{\sum_j \lambda_j}$，通常选择使累积方差贡献率达到 $85\%$ 以上的前 $k$ 个主成分。
+
+\subsection{数据重构}
+
+降维后的数据可通过 $\hat{\vect{x}} = \matr{W}_k \matr{W}_k^\top \vect{x}$ 近似重构，重构误差为被丢弃的特征值之和：$\sum_{j=k+1}^{d}\lambda_j$。
+
+\section{多层感知机（MLP）}
+
+\subsection{网络架构}
+
+MLP 是最基本的前馈神经网络，由输入层、一个或多个隐藏层和输出层组成，各层之间全连接。一个含单隐藏层的 MLP 可表示为：
+\begin{equation}
+  \hat{\vect{y}} = f_{\text{out}}\!\left(\matr{W}^{(2)} f_{\text{hid}}(\matr{W}^{(1)}\vect{x} + \vect{b}^{(1)}) + \vect{b}^{(2)}\right)
+\end{equation}
+
+\subsection{激活函数}
+
+\begin{table}[H]
+\centering
+\caption{常用激活函数}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{函数} & \textbf{表达式} & \textbf{特点} \\
+\midrule
+Sigmoid & $\sigma(z) = \frac{1}{1+e^{-z}}$ & 输出 $(0,1)$，存在梯度消失 \\
+Tanh & $\tanh(z) = \frac{e^z - e^{-z}}{e^z + e^{-z}}$ & 输出 $(-1,1)$，零均值，仍梯度消失 \\
+ReLU & $\max(0, z)$ & 计算高效，可能死神经元 \\
+Softmax & $\frac{e^{z_k}}{\sum_j e^{z_j}}$ & 多分类输出，概率归一化 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{权重初始化}
+
+合理的初始化对训练稳定性至关重要：
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{Xavier 初始化}（适用于 Tanh）：$w \sim \mathcal{U}\!\left(-\sqrt{\frac{6}{n_{\text{in}}+n_{\text{out}}}},\; \sqrt{\frac{6}{n_{\text{in}}+n_{\text{out}}}}\right)$
+  \item \textbf{He/MSRA 初始化}（适用于 ReLU）：$w \sim \mathcal{N}\!\left(0,\; \frac{2}{n_{\text{in}}}\right)$
+\end{itemize}
+
+\section{卷积神经网络（CNN）}
+
+\subsection{卷积运算}
+
+卷积操作通过滑动窗口提取局部特征。对于输入 $\matr{X}$ 和卷积核 $\matr{K}$：
+\begin{equation}
+  (\matr{X} * \matr{K})_{i,j} = \sum_{m}\sum_{n} X_{i+m,j+n} \cdot K_{m,n}
+\end{equation}
+
+输出特征图尺寸的计算公式：
+\begin{equation}
+  O = \left\lfloor \frac{W - K + 2P}{S} \right\rfloor + 1
+\end{equation}
+其中 $W$ 为输入尺寸，$K$ 为卷积核大小，$P$ 为填充量，$S$ 为步长。
+
+\subsection{池化操作}
+
+池化用于降低特征图的空间维度：
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{最大池化（Max Pooling）}：取窗口内最大值，保留最显著的特征
+  \item \textbf{平均池化（Average Pooling）}：取窗口内均值，平滑特征
+\end{itemize}
+
+\subsection{经典架构演进}
+
+\begin{table}[H]
+\centering
+\caption{CNN 经典架构演进}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{模型} & \textbf{年份} & \textbf{核心创新} & \textbf{深度} \\
+\midrule
+LeNet-5 & 1998 & 首个成功的 CNN 架构 & 7 层 \\
+AlexNet & 2012 & ReLU、Dropout、GPU 训练 & 8 层 \\
+VGG & 2014 & 统一 $3\times3$ 小卷积核 & 16/19 层 \\
+ResNet & 2015 & 残差连接，解决退化问题 & 152 层 \\
+EfficientNet & 2019 & 复合缩放（深度、宽度、分辨率） & 可变 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}
+ResNet 的残差连接 $\vect{y} = \mathcal{F}(\vect{x}) + \vect{x}$ 使网络学习残差映射而非完整映射，有效缓解了深层网络的梯度消失和退化问题，是深度学习架构设计的里程碑。
+\end{remark}
+
+% ========== 总结 ==========
+\part*{总结}
+\addcontentsline{toc}{part}{总结}
+
+本文从理论和数学层面系统梳理了机器学习的核心知识体系。第一部分首先建立了统计学（假设检验、概率分布、贝叶斯思维）与线性代数（矩阵运算、特征值分解）的数学基础，随后阐述了机器学习三大范式（监督学习、无监督学习、强化学习）的理论框架，详细推导了前向传播、反向传播、梯度下降等训练过程的核心机制，以及收敛性分析和基本衡量指标。第二部分从线性回归的闭式解出发，逐步深入逻辑回归、决策树、朴素贝叶斯、支持向量机等经典模型，再到集成学习（随机森林、梯度提升）和深度学习（MLP、CNN）的数学推导，构成了从浅层到深层的完整模型谱系。
+
+机器学习是一个理论与实践紧密结合的领域。理解每个模型背后的数学原理，不仅有助于选择合适的模型和超参数，更能在面对新问题时进行有针对性的方法创新。正如学长在课程中所强调的：科研能力不是八份技能清单，而是一条不断接受检验的证据链。
+
+\end{document}
