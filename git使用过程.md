@@ -1,7 +1,9 @@
 ## 1.初始化git，连接后提交并推送（指令操作）
 
-![图1](https://raw.githubusercontent.com/JXB10086/JXB_images/main/task2_1.png)
-![图2](https://raw.githubusercontent.com/JXB10086/JXB_images/main/task2_2.png)
+
+<img style='width: 500px;height: 500px' src="https://raw.githubusercontent.com/JXB10086/JXB_images/main/task2_2.png">
+
+![图2](https://raw.githubusercontent.com/JXB10086/JXB_images/main/task2_1.png)
 ![图3](https://raw.githubusercontent.com/JXB10086/JXB_images/main/task2_3.png) 
 
 ## 2.直接在VS Code里直接提交
