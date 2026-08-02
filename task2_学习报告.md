@@ -1,7 +1,6 @@
-# 周学习报告
+# 学习报告
 
 **报告人：** 简相彪  
-**日期：** 2026 年 7 月 21 日 — 7 月 27 日  
 **课程：** Class 3 — 科研导论与文献
 
 ---
@@ -72,7 +71,7 @@ Git + 虚拟环境 + 完整实验代码的组合，本质上是在建立一种�
 
 ### 2.4 AI 工具辅助科研的思考
 
-学长在课程中演示了 AI 工具（如 QoderWork）辅助科研文档写作的场景。这引发了我的思考：在当前的技术条件下，AI 可以在文献检索、代码生成、文档撰写等环节提供显著帮助，但科研中最核心的部分——问题定义、假设提出、结果解读——仍然需要研究者的独立判断。如何合理利用 AI 工具提升效率，同时保持自己的独立思考能力，是我在后续学习中需要持续探索的课题。
+学长在课程中演示了 AI 工具辅助科研文档写作的场景。这引发了我的思考：在当前的技术条件下，AI 可以在文献检索、代码生成、文档撰写等环节提供显著帮助，但科研中最核心的部分——问题定义、假设提出、结果解读——仍然需要研究者的独立判断。如何合理利用 AI 工具提升效率，同时保持自己的独立思考能力，是我在后续学习中需要持续探索的课题。
 
 ---
 
@@ -92,51 +91,52 @@ Git + 虚拟环境 + 完整实验代码的组合，本质上是在建立一种�
 
 ## 四、研究现状了解
 
-> **[待编辑]** 本部分将在阅读课题组相关领域综述后补充，计划涵盖以下内容：
->
-> - 领域发展脉络与关键里程碑
-> - 当前主流方法与代表性工作
-> - 存在的主要挑战与开放问题
+通过阅读课题组相关领域的三篇文献[1][2][3]，我对多模态情感分析（Multimodal Sentiment Analysis, MSA）这一研究方向有了较为系统的认识。
 
-<!-- TODO: 阅读 3-5 篇领域综述后，在此处撰写研究现状分析 -->
+### 4.1 领域发展脉络
+
+情感分析经历了从单模态到多模态的演进过程。早期研究主要聚焦于文本模态，利用词典方法和传统机器学习（如 SVM、朴素贝叶斯）进行分类。李阳[1]指出，中文文本情感分析面临语言表达含蓄、网络用语多变等独特挑战，近年来深度学习模型（如 BERT、DeBERTa）已显著提升了文本情感分类的准确率。然而，仅依赖文本难以捕捉语气、表情等非语言线索所传递的情感信息，这推动了多模态情感分析的兴起。
+
+多模态情感分析通过融合文本、音频和视觉三种模态的信息，能够更全面地理解人类情感表达。Zhao 等[3]系统梳理了该领域的发展脉络：从 2017 年 Zadeh 等提出的张量融合网络（TFN）开始，到后来的注意力融合、图融合、层次融合等方法，融合策略的演化构成了 MSA 研究的核心主线。
+
+### 4.2 主流融合方法分类
+
+融合方法是多模态情感分析的核心。根据 Zhao 等[3]的分类体系，当前主流融合方法可归纳为八类：早期融合（在特征层面直接拼接多模态特征）、晚期融合（各模态独立决策后再组合）、混合融合（同时利用特征层和决策层融合）、张量融合（通过外积建模模态间交互）、上下文融合（利用序列上下文信息增强模态表示）、层次融合（在不同网络层级逐步融合）、图融合（将模态关系建模为图结构）以及基于注意力机制的融合（利用自注意力和交叉注意力动态分配模态权重）。其中，基于注意力机制的融合是当前最为活跃的研究方向，Transformer 架构的引入使得跨模态交互的建模更加灵活和高效。
+
+Hosni 等在其综述中进一步将深度学习方法分为模型无关的融合方法（融合过程独立于特定网络架构）和中间层融合方法（在深度网络内部层进行融合），后者能够实现更丰富的上下文感知融合。
+
+### 4.3 关键数据集与特征提取
+
+该领域的代表性数据集包括 CMU-MOSI、CMU-MOSEI（大规模英语多模态意见视频）、MELD（多方对话情感识别）、IEMOCAP（交互式情感动作捕捉）以及中文数据集 CH-SIMS 等[3]。在特征提取方面，文本模态普遍采用 DeBERTa、BERT、RoBERTa 等预训练语言模型；音频模态使用 Wav2Vec2、openSMILE 等工具提取声学特征；视觉模态则借助 ResNet、Swin Transformer 等提取面部表情和肢体语言特征[1][3]。
+
+### 4.4 当前挑战与开放问题
+
+尽管多模态情感分析取得了显著进展，但仍面临若干核心挑战[2][3]：其一，修辞语言识别——讽刺、反语等表达方式使得文本表面含义与真实情感极性相反，对融合模型构成严峻考验；其二，模态不平衡——不同模态对最终情感预测的贡献度差异较大，文本模态往往占据主导，导致视觉和音频模态的信息被忽视；其三，跨模态对齐——视频、音频和文本在时间轴上的对齐是一个技术难题，尤其在非结构化数据中更为突出；其四，计算效率——复杂的融合架构带来性能提升的同时也大幅增加了计算开销；其五，数据集偏差与噪声——现有数据集存在标注不一致、类别不平衡等问题。Jian 等[2]提出的 MDF 框架针对模态解纠缠与融合问题进行了探索，通过模态感知的解纠缠策略更好地分离和利用各模态的互补信息，在 AAAI 2026 上取得了优异结果，代表了该方向的最新进展。
 
 ---
 
 ## 五、初步研究方向探索
 
-> **[待编辑]** 本部分将在文献阅读基础上补充，初步感兴趣的探索方向包括（待确认后调整）：
->
-> - **方向一：** [待定 — 待阅读相关综述后明确]
-> - **方向二：** [待定 — 待阅读相关综述后明确]
+基于上述文献调研，结合课题组研究方向和个人兴趣，我初步关注以下三个探索方向（后续可能随文献阅读的深入进一步调整）：
 
-<!-- TODO: 结合课题组方向和个人兴趣，在此处撰写研究方向分析 -->
+### 5.1 模态解纠缠与自适应融合
+
+Jian 等[2]提出的 MDF 框架表明，将各模态的独有信息与共享信息进行显式解纠缠，再根据输入样本动态调整融合策略，可以有效缓解模态不平衡和冗余问题。我认为这一思路值得进一步深入：当前大多数融合方法对所有样本采用固定的融合方式，但实际场景中不同样本的各模态质量和信息量差异很大。例如，一段视频中说话人表情丰富但语音模糊，此时应赋予视觉模态更高权重。探索更加细粒度的、样本自适应的模态解纠缠与动态权重分配机制，是一个具有理论意义和应用价值的方向。
+
+### 5.2 大语言模型增强的多模态情感分析
+
+Zhao 等[3]在展望部分特别提到，大语言模型（LLM）有望通过其高级认知处理能力增强多模态情感分析。当前的 MSA 模型大多依赖预训练语言模型（如 BERT、RoBERTa）进行文本特征提取，但这些模型对修辞语言（讽刺、反语、隐喻）的理解仍然有限。LLM（如 GPT 系列、Qwen 等）在语义理解和常识推理方面具有显著优势，若能将其作为文本编码器或知识增强模块引入多模态融合框架，可能提升模型对含蓄情感表达的识别能力。此外，LLM 的零样本/少样本学习能力也有助于缓解低资源语言和领域迁移场景下的数据不足问题。
+
+### 5.3 鲁棒性与跨域泛化
+
+现有 MSA 模型在特定数据集上表现出色，但迁移到新的领域或场景时性能往往大幅下降[1]。Hosni 等指出，跨模态对齐、噪声鲁棒性和模态缺失处理是实现通用 MSA 系统的关键瓶颈。Zhao 等[3]也列举了数据集偏差、模态缺失和同步问题作为主要挑战。我初步的想法是：可以探索基于对比学习或对抗训练的方法来提升融合表示的域不变性，同时设计模态缺失场景下的优雅降级策略（如模态翻译或模态补全），使模型在实际部署中更加稳健。
 
 ---
 
 ## 参考文献
 
-[1] VASWANI A, SHAZEER N, PARMAR N, et al. Attention is all you need[C]//Advances in Neural Information Processing Systems 30. Long Beach: Curran Associates, 2017: 5998-6008.
+[1]李阳.中文文本情感分类：模型、挑战与前沿趋势综述[J].电脑知识与技术,2025,21(34):15-18+29.DOI:10.14004/j.cnki.ckt.2025.1758.
 
-[2] DEVLIN J, CHANG M W, LEE K, et al. BERT: Pre-training of deep bidirectional transformers for language understanding[C]//Proceedings of NAACL-HLT 2019. Minneapolis: ACL, 2019: 4171-4186.
+[2]Jian, Z., Lv, W., Chen, Y., Luo, G., Qiu, W., Wang, S., … Wu, Q. (2026). MDF: A Modality-Aware Disentanglement and Fusion Framework for Multimodal Sentiment Analysis. Proceedings of the AAAI Conference on Artificial Intelligence, 40(37), 31292–31300. https://doi.org/10.1609/aaai.v40i37.40392
 
-[3] BROWN T B, MANN B, RYDER N, et al. Language models are few-shot learners[C]//Advances in Neural Information Processing Systems 33. Vancouver: Curran Associates, 2020: 1877-1901.
-
-[4] ZHAO W X, ZHOU K, LI J, et al. A survey of large language models[J]. arXiv preprint arXiv:2303.18223, 2023.
-
-[5] MINAEE S, MIKOLOV T, YAZDANI N, et al. Large language models: A survey[J]. arXiv preprint arXiv:2402.06196, 2024.
-
-[6] GAO Y, XIONG Y, GAO X, et al. Retrieval-augmented generation for large language models: A survey[J]. arXiv preprint arXiv:2312.10997, 2024.
-
-[7] JI Z, LEE N, FRIESKE R, et al. Survey of hallucination in natural language generation[J]. ACM Computing Surveys, 2023, 55(12): 1-38.
-
-[8] WEI J, WANG X, SCHUURMANS D, et al. Chain-of-thought prompting elicits reasoning in large language models[C]//Advances in Neural Information Processing Systems 35. New Orleans: Curran Associates, 2022: 24824-24837.
-
-[9] CHANG Y, WANG X, WANG J, et al. A survey on evaluation of large language models[J]. ACM Transactions on Intelligent Systems and Technology, 2024, 15(3): 1-45.
-
-[10] OPENAI. GPT-4 technical report[J]. arXiv preprint arXiv:2303.08774, 2023.
-
-[11] 赵鑫, 唐杰. 大语言模型[M]. 北京: 电子工业出版社, 2024.
-
-[12] 张宁豫, 谢辛, 陈华钧. 大语言模型研究综述[J]. 计算机科学, 2024, 51(1): 1-14.
-
-[13] 李涓子, 侯磊, 唐杰. 大模型的能力边界与未来方向[J]. 中国科学: 信息科学, 2024, 54(6): 1201-1228.
+[3]ZHAO K, ZHENG M S, LI Q G, et al. Multimodal sentiment analysis—a comprehensive survey from a fusion methods perspective[J]. IEEE Access, 2025, 13: 64556-64583. DOI: 10.1109/access.2025.3554665.  
